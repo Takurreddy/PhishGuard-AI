@@ -31,7 +31,12 @@ def _resolve_model_path() -> Path:
 _MODEL_PATH = _resolve_model_path()
 print("=" * 60)
 print("URL_PREDICTOR FILE:", __file__)
-print("MODEL PATH:", _MODEL_PATH)
+print("=" * 60)
+print("FILE:", __file__)
+print("MODEL:", _MODEL_PATH)
+print("ABS:", _MODEL_PATH.resolve())
+print("EXISTS:", _MODEL_PATH.exists())
+print("=" * 60)
 print("=" * 60)
 
 def load_url_model() -> bool:
