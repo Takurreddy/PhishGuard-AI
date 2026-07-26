@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .header h1 { font-size: 16px; font-weight: 700; color: #38bdf8; }
+    .header p { font-size: 11px; color: #64748b; }
+
+    .shield { font-size: 24px; }
+
+    .url-box {
+      padding: 12px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .url-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .url-text {
+      font-size: 12px;
+      color: #94a3b8;
+      word-break: break-all;
+      max-height: 40px;
+      overflow: hidden;
+    }
+
+    .scan-btn {
+      width: calc(100% - 32px);
+      margin: 12px 16px;
+      padding: 10px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .scan-btn:hover { background: #1d4ed8; }
+    .scan-btn:disabled { background: #334155; cursor: not-allowed; }
+
+    .result { padding: 0 16px 16px; }
+
+    .risk-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .risk-badge.safe { background: #052e16; border: 1px solid #166534; }
+    .risk-badge.suspicious { background: #1c1917; border: 1px solid #92400e; }
+    .risk-badge.phishing { background: #1c0a0a; border: 1px solid #991b1b; }
+
+    .risk-label { font-size: 18px; font-weight: 700; }
+    .safe .risk-label { color: #4ade80; }
+    .suspicious .risk-label { color: #fb923c; }
+    .phishing .risk-label { color: #f87171; }
+
+    .risk-score { font-size: 28px; font-weight: 800; }
+    .safe .risk-score { color: #4ade80; }
+    .suspicious .risk-score { color: #fb923c; }
+    .phishing .risk-score { color: #f87171; }
+
+    .confidence { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    .reasons-title {
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .reason-item:last-child { border-bottom: none; }
+    .reason-icon { flex-shrink: 0; margin-top: 1px; }
+
+    .loading {
+      text-align: center;
+      padding: 24px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 3px solid #1e293b;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      padding: 12px 16px;
+      background: #1c0a0a;
+      border: 1px solid #991b1b;
+      border-radius: 8px;
+      color: #f87171;
+      font-size: 12px;
+      margin: 0 16px 16px;
+    }
+
+    .footer {
+      padding: 8px 16px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer a {
+      font-size: 11px;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .footer span { font-size: 10px; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="shield">🛡️</span>
+    <div>
+      <h1>PhishGuard AI</h1>
+      <p>Phishing Detection</p>
+    </div>
+  </div>
+
+  <div class="url-box">
+    <div class="url-label">Current URL</div>
+    <div class="url-text" id="currentUrl">Loading...</div>
+  </div>
+
+  <button class="scan-btn" id="scanBtn" onclick="scanCurrentUrl()">
+    🔍 Scan This URL
+  </button>
+
+  <div id="loadingState" class="loading" style="display:none">
+    <div class="spinner"></div>
+    Analyzing URL...
+  </div>
+
+  <div id="errorState" class="error" style="display:none"></div>
+
+  <div id="resultState" class="result" style="display:none">
+    <div class="risk-badge" id="riskBadge">
+      <div>
+        <div class="risk-label" id="predictionLabel"></div>
+        <div class="confidence" id="confidenceLabel"></div>
+      </div>
+      <div class="risk-score" id="riskScore"></div>
+    </div>
+    <div class="reasons-title">Why this result?</div>
+    <div id="reasonsList"></div>
+  </div>
+
+  <div class="footer">
+    <a href="#" id="dashboardLink">Open Dashboard</a>
+    <span>PhishGuard AI v1.0</span>
+  </div>
+
+  <script src="src/popup.js"></script>
+</body>
+</html>

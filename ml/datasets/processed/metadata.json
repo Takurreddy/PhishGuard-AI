@@ -1,0 +1,82 @@
+{
+  "dataset1.csv": {
+    "source": "dataset1.csv",
+    "original_rows": 11055,
+    "removed_duplicates": 0,
+    "label_column": "Result",
+    "output_rows": 11055,
+    "output_columns": 32
+  },
+  "dataset2.csv": {
+    "source": "dataset2.csv",
+    "original_rows": 88647,
+    "removed_duplicates": 1438,
+    "label_column": "phishing",
+    "output_rows": 87209,
+    "output_columns": 112
+  },
+  "dataset3.csv": {
+    "source": "dataset3.csv",
+    "original_rows": 11430,
+    "removed_duplicates": 0,
+    "label_column": "status",
+    "output_rows": 11430,
+    "output_columns": 89
+  },
+  "dataset4.csv": {
+    "source": "dataset4.csv",
+    "original_rows": 235795,
+    "removed_duplicate_urls": 425,
+    "removed_non_url_features": [
+      "URLSimilarityIndex",
+      "CharContinuationRate",
+      "TLDLegitimateProb",
+      "URLCharProb",
+      "LineOfCode",
+      "LargestLineLength",
+      "HasTitle",
+      "DomainTitleMatchScore",
+      "URLTitleMatchScore",
+      "HasFavicon",
+      "Robots",
+      "IsResponsive",
+      "HasDescription",
+      "NoOfPopup",
+      "NoOfiFrame",
+      "HasExternalFormSubmit",
+      "HasSocialNet",
+      "HasSubmitButton",
+      "HasHiddenFields",
+      "HasPasswordField",
+      "Bank",
+      "Pay",
+      "Crypto",
+      "HasCopyrightInfo",
+      "NoOfImage",
+      "NoOfCSS",
+      "NoOfJS",
+      "NoOfSelfRef",
+      "NoOfEmptyRef",
+      "NoOfExternalRef"
+    ],
+    "label_column": "label",
+    "output_rows": 235370,
+    "output_columns": 26
+  },
+  "dataset5.csv": {
+    "source": "dataset5.csv",
+    "original_rows": 96005,
+    "removed_duplicates": 93,
+    "label_column": "label",
+    "output_rows": 95912,
+    "output_columns": 14
+  },
+  "dataset6.csv": {
+    "source": "dataset6.csv",
+    "original_rows": 10000,
+    "removed_duplicates": 0,
+    "label_column": "CLASS_LABEL",
+    "output_rows": 10000,
+    "output_columns": 50
+  }
+}

@@ -1,0 +1,256 @@
+"""
+URL Feature Extractor — extracts 60+ numerical features from a URL.
+Used as input to the XGBoost classifier.
+"""
+import ipaddress
+import math
+import re
+from dataclasses import dataclass, field
+from urllib.parse import urlparse
+
+from app.utils.url_parsing import URL_EXTRACTOR, normalize_url_input
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+PHISHING_KEYWORDS = {
+    "login", "verify", "update", "secure", "password", "wallet",
+    "crypto", "bank", "free", "reward", "account", "confirm",
+    "signin", "security", "alert", "urgent", "suspended", "limited",
+    "paypal", "amazon", "apple", "microsoft", "google", "netflix",
+    "ebay", "chase", "wellsfargo", "citibank",
+}
+
+SUSPICIOUS_TLDS = {
+    ".xyz", ".tk", ".ml", ".ga", ".cf", ".gq", ".pw",
+    ".top", ".click", ".link", ".online", ".site", ".info",
+}
+
+# ---------------------------------------------------------------------------
+# Feature dataclass
+# ---------------------------------------------------------------------------
+
+@dataclass
+class URLFeatures:
+    # Basic length features
+    url_length: int = 0
+    domain_length: int = 0
+    path_length: int = 0
+    query_length: int = 0
+    fragment_length: int = 0
+    subdomain_length: int = 0
+
+    # Character count features
+    dot_count: int = 0
+    slash_count: int = 0
+    digit_count: int = 0
+    hyphen_count: int = 0
+    underscore_count: int = 0
+    at_count: int = 0
+    question_count: int = 0
+    ampersand_count: int = 0
+    equal_count: int = 0
+    percent_count: int = 0
+    hash_count: int = 0
+    tilde_count: int = 0
+    special_char_count: int = 0
+
+    # Security features
+    has_https: int = 0
+    has_ip_address: int = 0
+    has_port: int = 0
+    port_number: int = 0
+
+    # Domain features
+    subdomain_count: int = 0
+    has_suspicious_tld: int = 0
+    tld_length: int = 0
+
+    # Keyword features
+    phishing_keyword_count: int = 0
+    has_login_keyword: int = 0
+    has_verify_keyword: int = 0
+    has_secure_keyword: int = 0
+    has_bank_keyword: int = 0
+    has_crypto_keyword: int = 0
+    has_brand_keyword: int = 0
+
+    # Entropy
+    url_entropy: float = 0.0
+    domain_entropy: float = 0.0
+    path_entropy: float = 0.0
+
+    # Structural features
+    has_double_slash_redirect: int = 0
+    has_at_symbol: int = 0
+    prefix_suffix_hyphen: int = 0
+    subdomain_depth: int = 0
+    path_depth: int = 0
+    has_encoded_chars: int = 0
+    has_hex_chars: int = 0
+    digit_ratio: float = 0.0
+    letter_ratio: float = 0.0
+
+    # URL shortener
+    is_shortened: int = 0
+
+    # Suspicious patterns
+    has_multiple_subdomains: int = 0
+    has_long_subdomain: int = 0
+    has_numeric_domain: int = 0
+    has_consecutive_hyphens: int = 0
+    has_misleading_domain: int = 0
+
+    def to_list(self) -> list[float]:
+        return [float(v) for v in self.__dict__.values()]
+
+    @classmethod
+    def feature_names(cls) -> list[str]:
+        return list(cls.__dataclass_fields__.keys())
+
+
+# ---------------------------------------------------------------------------
+# URL shortener domains
+# ---------------------------------------------------------------------------
+
+URL_SHORTENERS = {
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly",
+    "short.link", "buff.ly", "rebrand.ly", "cutt.ly", "is.gd",
+}
+
+
+# ---------------------------------------------------------------------------
+# Helper functions
+# ---------------------------------------------------------------------------
+
+def _shannon_entropy(text: str) -> float:
+    if not text:
+        return 0.0
+    freq = {}
+    for ch in text:
+        freq[ch] = freq.get(ch, 0) + 1
+    length = len(text)
+    return -sum((c / length) * math.log2(c / length) for c in freq.values())
+
+
+def _is_ip_address(hostname: str) -> bool:
+    try:
+        ipaddress.ip_address(hostname)
+        return True
+    except ValueError:
+        return False
+
+
+def _count_special_chars(text: str) -> int:
+    return sum(1 for ch in text if not ch.isalnum() and ch not in "-._~/")
+
+
+# ---------------------------------------------------------------------------
+# Main extractor
+# ---------------------------------------------------------------------------
+
+def extract_url_features(url: str) -> URLFeatures:
+    """Extract all numerical features from a URL string."""
+    features = URLFeatures()
+    normalized_url = normalize_url_input(url)
+    parsed = urlparse(normalized_url)
+    ext = URL_EXTRACTOR(normalized_url)
+
+    full_url = normalized_url
+    scheme = parsed.scheme.lower()
+    netloc = parsed.netloc.lower()
+    path = parsed.path
+    query = parsed.query or ""
+    fragment = parsed.fragment or ""
+    hostname = parsed.hostname or ""
+    domain = ext.domain.lower()
+    suffix = ext.suffix.lower()
+    subdomain = ext.subdomain.lower()
+
+    # --- Basic lengths ---
+    features.url_length = len(full_url)
+    features.domain_length = len(hostname)
+    features.path_length = len(path)
+    features.query_length = len(query)
+    features.fragment_length = len(fragment)
+    features.subdomain_length = len(subdomain)
+
+    # --- Character counts ---
+    features.dot_count = full_url.count(".")
+    features.slash_count = full_url.count("/")
+    features.digit_count = sum(c.isdigit() for c in full_url)
+    features.hyphen_count = full_url.count("-")
+    features.underscore_count = full_url.count("_")
+    features.at_count = full_url.count("@")
+    features.question_count = full_url.count("?")
+    features.ampersand_count = full_url.count("&")
+    features.equal_count = full_url.count("=")
+    features.percent_count = full_url.count("%")
+    features.hash_count = full_url.count("#")
+    features.tilde_count = full_url.count("~")
+    features.special_char_count = _count_special_chars(full_url)
+
+    # --- Security ---
+    features.has_https = 1 if scheme == "https" else 0
+    features.has_ip_address = 1 if _is_ip_address(hostname) else 0
+    try:
+        parsed_port = parsed.port
+    except ValueError:
+        parsed_port = None
+    features.has_port = 1 if parsed_port else 0
+    features.port_number = parsed_port or 0
+
+    # --- Domain ---
+    subdomains = [s for s in subdomain.split(".") if s] if subdomain else []
+    features.subdomain_count = len(subdomains)
+    features.has_suspicious_tld = 1 if f".{suffix}" in SUSPICIOUS_TLDS else 0
+    features.tld_length = len(suffix)
+
+    # --- Keywords ---
+    url_lower = full_url.lower()
+    matched_keywords = [kw for kw in PHISHING_KEYWORDS if kw in url_lower]
+    features.phishing_keyword_count = len(matched_keywords)
+    features.has_login_keyword = 1 if "login" in url_lower or "signin" in url_lower else 0
+    features.has_verify_keyword = 1 if "verify" in url_lower or "confirm" in url_lower else 0
+    features.has_secure_keyword = 1 if "secure" in url_lower or "security" in url_lower else 0
+    features.has_bank_keyword = 1 if "bank" in url_lower else 0
+    features.has_crypto_keyword = 1 if any(k in url_lower for k in ("crypto", "wallet", "bitcoin", "eth")) else 0
+    brand_keywords = {"paypal", "amazon", "apple", "microsoft", "google", "netflix", "ebay"}
+    features.has_brand_keyword = 1 if any(b in url_lower for b in brand_keywords) else 0
+
+    # --- Entropy ---
+    features.url_entropy = _shannon_entropy(full_url)
+    features.domain_entropy = _shannon_entropy(hostname)
+    features.path_entropy = _shannon_entropy(path)
+
+    # --- Structural ---
+    features.has_double_slash_redirect = 1 if "//" in path else 0
+    features.has_at_symbol = 1 if "@" in netloc else 0
+    features.prefix_suffix_hyphen = 1 if "-" in domain else 0
+    features.subdomain_depth = len(subdomains)
+    features.path_depth = len([p for p in path.split("/") if p])
+    features.has_encoded_chars = 1 if "%" in full_url else 0
+    features.has_hex_chars = 1 if re.search(r"%[0-9a-fA-F]{2}", full_url) else 0
+
+    url_len = len(full_url) or 1
+    features.digit_ratio = features.digit_count / url_len
+    features.letter_ratio = sum(c.isalpha() for c in full_url) / url_len
+
+    # --- URL shortener ---
+    registered = f"{domain}.{suffix}"
+    features.is_shortened = 1 if registered in URL_SHORTENERS else 0
+
+    # --- Suspicious patterns ---
+    features.has_multiple_subdomains = 1 if len(subdomains) > 2 else 0
+    features.has_long_subdomain = 1 if len(subdomain) > 20 else 0
+    features.has_numeric_domain = 1 if domain.isdigit() else 0
+    features.has_consecutive_hyphens = 1 if "--" in full_url else 0
+
+    # Misleading: brand name in subdomain but different registered domain
+    features.has_misleading_domain = 1 if (
+        any(b in subdomain for b in brand_keywords) and
+        not any(b == domain for b in brand_keywords)
+    ) else 0
+
+    return features
