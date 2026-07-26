@@ -29,7 +29,10 @@ def _resolve_model_path() -> Path:
 
 
 _MODEL_PATH = _resolve_model_path()
-
+print("=" * 60)
+print("URL_PREDICTOR FILE:", __file__)
+print("MODEL PATH:", _MODEL_PATH)
+print("=" * 60)
 
 def load_url_model() -> bool:
     """Load the model bundle from disk. Returns True if successful."""
