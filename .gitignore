@@ -29,3 +29,44 @@ build/
 # ngrok
 *.zip
 ngrok*
+# Environment
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+**/build/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# ngrok
+*.zip
+ngrok*
+
+# Python caches
+.pytest_cache/
+.mypy_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.pkl
