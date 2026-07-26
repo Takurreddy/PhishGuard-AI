@@ -32,10 +32,7 @@ _MODEL_PATH = _resolve_model_path()
 print("=" * 60)
 print("URL_PREDICTOR FILE:", __file__)
 print("=" * 60)
-print("FILE:", __file__)
-print("MODEL:", _MODEL_PATH)
-print("ABS:", _MODEL_PATH.resolve())
-print("EXISTS:", _MODEL_PATH.exists())
+
 print("=" * 60)
 print("=" * 60)
 
