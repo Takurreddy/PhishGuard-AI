@@ -27,8 +27,11 @@ def _resolve_model_path() -> Path:
     # Allow environment variable override
     env = os.getenv("URL_MODEL_PATH")
     if env:
-        return Path(env)
+        env_path = Path(env)
+    if env_path.exists():
+        return env_path
 
+    print(f"WARNING: URL_MODEL_PATH is invalid: {env_path}")
     current = Path(__file__).resolve()
 
     # Candidate locations
