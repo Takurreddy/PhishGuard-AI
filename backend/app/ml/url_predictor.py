@@ -24,16 +24,46 @@ _model_weights: dict[str, float] = {}
 
 
 def _resolve_model_path() -> Path:
-    default_path = Path(__file__).resolve().parents[3] / "ml" / "url_model" / "model.pkl"
-    return Path(os.getenv("URL_MODEL_PATH", str(default_path)))
+    # Allow environment variable override
+    env = os.getenv("URL_MODEL_PATH")
+    if env:
+        return Path(env)
+
+    current = Path(__file__).resolve()
+
+    # Candidate locations
+    candidates = [
+        current.parent.parent.parent / "ml" / "url_model" / "model.pkl",   # /app/ml/url_model/model.pkl
+        current.parent.parent.parent.parent / "ml" / "url_model" / "model.pkl",
+        Path("/app/ml/url_model/model.pkl"),
+        Path("/app/backend/ml/url_model/model.pkl"),
+        Path("/app/backend/app/ml/url_model/model.pkl"),
+    ]
+
+    for path in candidates:
+        if path.exists():
+            return path
+
+    # fallback
+    return candidates[0]
 
 
 _MODEL_PATH = _resolve_model_path()
-print("=" * 60)
-print("URL_PREDICTOR FILE:", __file__)
-print("=" * 60)
 
 print("=" * 60)
+print("FILE   :", Path(__file__).resolve())
+print("MODEL  :", _MODEL_PATH)
+print("ABS    :", _MODEL_PATH.resolve())
+print("EXISTS :", _MODEL_PATH.exists())
+print("ENV    :", os.getenv("URL_MODEL_PATH"))
+print("=" * 60)
+
+print("Searching for model.pkl...")
+
+for root, _, files in os.walk("/app"):
+    if "model.pkl" in files:
+        print("FOUND:", os.path.join(root, "model.pkl"))
+
 print("=" * 60)
 
 def load_url_model() -> bool:
