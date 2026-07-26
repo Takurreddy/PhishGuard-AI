@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+const API_BASE = "https://phishguard-ai-1j93.onrender.com";
 
 type Mode = "url" | "email";
 type ScanResult = {
@@ -35,7 +36,7 @@ export default function App() {
     const endpoint = mode === "url" ? "/api/v1/url/scan" : "/api/v1/email/scan";
     const body = mode === "url" ? { url } : { text: email, subject, sender };
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(`${API_BASE}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
