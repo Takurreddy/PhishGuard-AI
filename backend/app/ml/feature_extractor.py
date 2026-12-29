@@ -1,5 +1,5 @@
 """
-URL Feature Extractor — extracts 60+ numerical features from a URL.
+URL Feature Extractor — extracts 81 numerical features from a URL.
 Used as input to the XGBoost classifier.
 """
 import ipaddress
@@ -101,6 +101,38 @@ class URLFeatures:
     has_numeric_domain: int = 0
     has_consecutive_hyphens: int = 0
     has_misleading_domain: int = 0
+
+    # Extended lexical features (v2)
+    vowel_ratio: float = 0.0
+    domain_vowel_ratio: float = 0.0
+    uppercase_ratio: float = 0.0
+    max_digit_run: int = 0
+    max_letter_run: int = 0
+    max_repeated_char_run: int = 0
+    token_count: int = 0
+    longest_token_length: int = 0
+    avg_token_length: float = 0.0
+    query_param_count: int = 0
+    has_query: int = 0
+    domain_digit_count: int = 0
+    domain_digit_ratio: float = 0.0
+    subdomain_digit_count: int = 0
+    path_digit_ratio: float = 0.0
+    has_punycode: int = 0
+    has_www: int = 0
+    has_common_tld: int = 0
+    has_executable_extension: int = 0
+    has_php_extension: int = 0
+    keyword_in_domain: int = 0
+    keyword_in_path: int = 0
+    brand_in_path: int = 0
+    brand_in_subdomain: int = 0
+    host_token_count: int = 0
+    path_token_count: int = 0
+    dot_in_path_count: int = 0
+    underscore_in_path_count: int = 0
+    hyphen_in_domain_count: int = 0
+    scheme_is_http: int = 0
 
     def to_list(self) -> list[float]:
         return [float(v) for v in self.__dict__.values()]
@@ -252,5 +284,76 @@ def extract_url_features(url: str) -> URLFeatures:
         any(b in subdomain for b in brand_keywords) and
         not any(b == domain for b in brand_keywords)
     ) else 0
+
+    # --- Extended lexical features (v2) ---
+    vowels = set("aeiou")
+    letters = [c for c in url_lower if c.isalpha()]
+    features.vowel_ratio = (
+        sum(c in vowels for c in letters) / len(letters) if letters else 0.0
+    )
+    domain_letters = [c for c in domain if c.isalpha()]
+    features.domain_vowel_ratio = (
+        sum(c in vowels for c in domain_letters) / len(domain_letters)
+        if domain_letters else 0.0
+    )
+    features.uppercase_ratio = (
+        sum(c.isupper() for c in full_url) / url_len
+    )
+
+    def _max_run(pattern: str, text: str) -> int:
+        runs = re.findall(pattern, text)
+        return max((len(r) for r in runs), default=0)
+
+    features.max_digit_run = _max_run(r"\d+", full_url)
+    features.max_letter_run = _max_run(r"[A-Za-z]+", full_url)
+    features.max_repeated_char_run = max(
+        (len(m.group(0)) for m in re.finditer(r"(.)\1*", full_url)), default=0
+    )
+
+    tokens = [t for t in re.split(r"[^A-Za-z0-9]+", full_url) if t]
+    features.token_count = len(tokens)
+    features.longest_token_length = max((len(t) for t in tokens), default=0)
+    features.avg_token_length = (
+        sum(len(t) for t in tokens) / len(tokens) if tokens else 0.0
+    )
+
+    features.has_query = 1 if query else 0
+    features.query_param_count = len(query.split("&")) if query else 0
+    features.domain_digit_count = sum(c.isdigit() for c in domain)
+    features.domain_digit_ratio = (
+        features.domain_digit_count / len(domain) if domain else 0.0
+    )
+    features.subdomain_digit_count = sum(c.isdigit() for c in subdomain)
+    features.path_digit_ratio = (
+        sum(c.isdigit() for c in path) / len(path) if path else 0.0
+    )
+    features.has_punycode = 1 if "xn--" in hostname else 0
+    features.has_www = 1 if subdomain == "www" or subdomain.startswith("www.") else 0
+    features.has_common_tld = 1 if suffix in {
+        "com", "org", "net", "edu", "gov", "io", "co", "in", "uk", "de",
+    } else 0
+    path_lower = path.lower()
+    features.has_executable_extension = 1 if re.search(
+        r"\.(exe|zip|rar|msi|dmg|apk|scr|bat|jar)(/|$|\?)", path_lower
+    ) else 0
+    features.has_php_extension = 1 if ".php" in path_lower else 0
+    features.keyword_in_domain = 1 if any(
+        kw in domain for kw in PHISHING_KEYWORDS
+    ) else 0
+    features.keyword_in_path = 1 if any(
+        kw in path_lower for kw in PHISHING_KEYWORDS
+    ) else 0
+    features.brand_in_path = 1 if any(b in path_lower for b in brand_keywords) else 0
+    features.brand_in_subdomain = 1 if any(
+        b in subdomain for b in brand_keywords
+    ) else 0
+    features.host_token_count = len([t for t in hostname.split(".") if t])
+    features.path_token_count = len(
+        [t for t in re.split(r"[^A-Za-z0-9]+", path) if t]
+    )
+    features.dot_in_path_count = path.count(".")
+    features.underscore_in_path_count = path.count("_")
+    features.hyphen_in_domain_count = domain.count("-")
+    features.scheme_is_http = 1 if scheme == "http" else 0
 
     return features

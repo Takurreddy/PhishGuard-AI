@@ -1,0 +1,222 @@
+{
+  "ensemble": {
+    "accuracy": 0.9764,
+    "precision": 0.9735,
+    "recall": 0.9741,
+    "f1": 0.9738,
+    "roc_auc": 0.9968,
+    "confusion_matrix": [
+      [
+        36898,
+        817
+      ],
+      [
+        797,
+        30022
+      ]
+    ],
+    "n_samples": 68534,
+    "auc": 0.9968
+  },
+  "per_dataset": {
+    "runtime": {
+      "holdout": {
+        "auc": 0.9968,
+        "accuracy": 0.9764,
+        "f1": 0.9738,
+        "n_holdout": 68534
+      }
+    }
+  },
+  "model": "xgboost_runtime_v2",
+  "n_features": 81,
+  "feature_names": [
+    "url_length",
+    "domain_length",
+    "path_length",
+    "query_length",
+    "fragment_length",
+    "subdomain_length",
+    "dot_count",
+    "slash_count",
+    "digit_count",
+    "hyphen_count",
+    "underscore_count",
+    "at_count",
+    "question_count",
+    "ampersand_count",
+    "equal_count",
+    "percent_count",
+    "hash_count",
+    "tilde_count",
+    "special_char_count",
+    "has_https",
+    "has_ip_address",
+    "has_port",
+    "port_number",
+    "subdomain_count",
+    "has_suspicious_tld",
+    "tld_length",
+    "phishing_keyword_count",
+    "has_login_keyword",
+    "has_verify_keyword",
+    "has_secure_keyword",
+    "has_bank_keyword",
+    "has_crypto_keyword",
+    "has_brand_keyword",
+    "url_entropy",
+    "domain_entropy",
+    "path_entropy",
+    "has_double_slash_redirect",
+    "has_at_symbol",
+    "prefix_suffix_hyphen",
+    "subdomain_depth",
+    "path_depth",
+    "has_encoded_chars",
+    "has_hex_chars",
+    "digit_ratio",
+    "letter_ratio",
+    "is_shortened",
+    "has_multiple_subdomains",
+    "has_long_subdomain",
+    "has_numeric_domain",
+    "has_consecutive_hyphens",
+    "has_misleading_domain",
+    "vowel_ratio",
+    "domain_vowel_ratio",
+    "uppercase_ratio",
+    "max_digit_run",
+    "max_letter_run",
+    "max_repeated_char_run",
+    "token_count",
+    "longest_token_length",
+    "avg_token_length",
+    "query_param_count",
+    "has_query",
+    "domain_digit_count",
+    "domain_digit_ratio",
+    "subdomain_digit_count",
+    "path_digit_ratio",
+    "has_punycode",
+    "has_www",
+    "has_common_tld",
+    "has_executable_extension",
+    "has_php_extension",
+    "keyword_in_domain",
+    "keyword_in_path",
+    "brand_in_path",
+    "brand_in_subdomain",
+    "host_token_count",
+    "path_token_count",
+    "dot_in_path_count",
+    "underscore_in_path_count",
+    "hyphen_in_domain_count",
+    "scheme_is_http"
+  ],
+  "top_features": [
+    {
+      "name": "has_www",
+      "importance": 0.302
+    },
+    {
+      "name": "scheme_is_http",
+      "importance": 0.2139
+    },
+    {
+      "name": "has_https",
+      "importance": 0.164
+    },
+    {
+      "name": "path_entropy",
+      "importance": 0.0305
+    },
+    {
+      "name": "keyword_in_path",
+      "importance": 0.0256
+    },
+    {
+      "name": "has_php_extension",
+      "importance": 0.0225
+    },
+    {
+      "name": "phishing_keyword_count",
+      "importance": 0.0199
+    },
+    {
+      "name": "digit_count",
+      "importance": 0.0175
+    },
+    {
+      "name": "path_length",
+      "importance": 0.0165
+    },
+    {
+      "name": "has_login_keyword",
+      "importance": 0.0144
+    },
+    {
+      "name": "url_length",
+      "importance": 0.0144
+    },
+    {
+      "name": "slash_count",
+      "importance": 0.0103
+    },
+    {
+      "name": "has_common_tld",
+      "importance": 0.0097
+    },
+    {
+      "name": "subdomain_length",
+      "importance": 0.0087
+    },
+    {
+      "name": "subdomain_count",
+      "importance": 0.0074
+    }
+  ],
+  "training": {
+    "sources": "dataset3+dataset4(label flipped: 1=legitimate)+dataset5 raw URLs",
+    "total_samples": 342666,
+    "train_samples": 239865,
+    "val_samples": 34267,
+    "test_samples": 68534,
+    "phishing_pct": 44.97,
+    "params": {
+      "n_estimators": 400,
+      "max_depth": 6,
+      "learning_rate": 0.06,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 3,
+      "gamma": 0.1,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.5,
+      "eval_metric": "logloss",
+      "early_stopping_rounds": 50,
+      "random_state": 42,
+      "n_jobs": -1,
+      "tree_method": "hist"
+    },
+    "best_iteration": 399
+  },
+  "old_bundle_on_test_sample": {
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6667,
+    "roc_auc": 0.45,
+    "confusion_matrix": [
+      [
+        0,
+        15000
+      ],
+      [
+        0,
+        15000
+      ]
+    ],
+    "n_samples": 30000,
+    "note": "old 6-model ensemble via runtime projection, same test sample"
+  }
+}

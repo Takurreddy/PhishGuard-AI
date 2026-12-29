@@ -68,9 +68,47 @@ for root, _, files in os.walk("/app"):
 
 print("=" * 60)
 
+def _load_json_model() -> dict | None:
+    """Load the v2 runtime model from XGBoost JSON + metrics.json.
+
+    The JSON artifact is the committed source of truth (text, diffable);
+    model.pkl is only a local cache from training.
+    """
+    json_path = _MODEL_PATH.with_name("model.json")
+    metrics_path = _MODEL_PATH.with_name("metrics.json")
+    if not json_path.exists() or not metrics_path.exists():
+        return None
+    import json as _json
+
+    from xgboost import XGBClassifier
+
+    with open(metrics_path, encoding="utf-8") as f:
+        metrics = _json.load(f)
+    feature_names = metrics.get("feature_names") or URLFeatures.feature_names()
+    model = XGBClassifier()
+    model.load_model(str(json_path))
+    return {
+        "base_models": {"runtime": model},
+        "meta_model": None,
+        "feature_names": {"runtime": feature_names},
+        "runtime_feature_names": feature_names,
+        "metrics": metrics,
+    }
+
+
 def load_url_model() -> bool:
     """Load the model bundle from disk. Returns True if successful."""
     global _bundle, _model_weights
+    try:
+        json_bundle = _load_json_model()
+    except Exception as exc:
+        logger.error("Failed to load JSON URL model: %s", exc)
+        json_bundle = None
+    if json_bundle is not None:
+        _bundle = json_bundle
+        _model_weights = _compute_model_weights(_bundle)
+        logger.info("URL model loaded from model.json (runtime v2)")
+        return True
     if _MODEL_PATH.exists():
         try:
             _bundle = joblib.load(_MODEL_PATH)

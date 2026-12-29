@@ -1,0 +1,107 @@
+{
+  "ensemble": {
+    "auc": 0.9921,
+    "accuracy": 0.9597,
+    "f1": 0.9602,
+    "confusion_matrix": [
+      [
+        42710,
+        1713
+      ],
+      [
+        1925,
+        43848
+      ]
+    ],
+    "n_samples": 90196
+  },
+  "internal_validation": {
+    "auc": 0.9916,
+    "accuracy": 0.9584,
+    "f1": 0.959,
+    "n_samples": 72156
+  },
+  "per_dataset": {
+    "ds1": {
+      "holdout": {
+        "auc": 0.9915,
+        "accuracy": 0.9502,
+        "f1": 0.9437,
+        "n_holdout": 2211
+      },
+      "n_samples": 11055,
+      "train_samples": 8844,
+      "holdout_samples": 2211,
+      "n_features": 30,
+      "phishing_pct": 44.31
+    },
+    "ds2": {
+      "holdout": {
+        "auc": 0.9901,
+        "accuracy": 0.9495,
+        "f1": 0.9303,
+        "n_holdout": 17442
+      },
+      "n_samples": 87209,
+      "train_samples": 69767,
+      "holdout_samples": 17442,
+      "n_features": 111,
+      "phishing_pct": 34.97
+    },
+    "ds3": {
+      "holdout": {
+        "auc": 0.9902,
+        "accuracy": 0.9501,
+        "f1": 0.9504,
+        "n_holdout": 2286
+      },
+      "n_samples": 11430,
+      "train_samples": 9144,
+      "holdout_samples": 2286,
+      "n_features": 87,
+      "phishing_pct": 50.0
+    },
+    "ds4": {
+      "holdout": {
+        "auc": 0.9978,
+        "accuracy": 0.9944,
+        "f1": 0.9951,
+        "n_holdout": 47074
+      },
+      "n_samples": 235370,
+      "train_samples": 188296,
+      "holdout_samples": 47074,
+      "n_features": 20,
+      "phishing_pct": 57.29
+    },
+    "ds5": {
+      "holdout": {
+        "auc": 0.9573,
+        "accuracy": 0.8779,
+        "f1": 0.8761,
+        "n_holdout": 19183
+      },
+      "n_samples": 95912,
+      "train_samples": 76729,
+      "holdout_samples": 19183,
+      "n_features": 12,
+      "phishing_pct": 49.94
+    },
+    "ds6": {
+      "holdout": {
+        "auc": 0.9974,
+        "accuracy": 0.978,
+        "f1": 0.9779,
+        "n_holdout": 2000
+      },
+      "n_samples": 10000,
+      "train_samples": 8000,
+      "holdout_samples": 2000,
+      "n_features": 48,
+      "phishing_pct": 50.0
+    }
+  },
+  "total_samples": 450976,
+  "total_train_samples": 360780,
+  "total_holdout_samples": 90196
+}

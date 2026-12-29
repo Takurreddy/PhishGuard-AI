@@ -41,6 +41,28 @@ PhishGuard AI is a web-based application with an AI/ML-oriented phishing-detecti
 - [Repository and source files](https://github.com/Takurreddy/PhishGuard-AI)
 - [Deployed application](https://phish-guard-ai-orpin.vercel.app/)
 
+## URL model (v2, Dec 2026)
+
+One XGBoost model trained directly on the 81 lexical features the backend
+extracts at inference time (`backend/app/ml/feature_extractor.py`), using
+342,666 deduplicated raw URLs from `backend/ml/datasets/processed/`
+(dataset3 + dataset4 + dataset5; dataset4's label is 1 = legitimate, so it
+is flipped during training). Stratified 70/10/20 train/val/test split,
+400 trees, max depth 6, early stopping on validation.
+
+Held-out test results (68,534 URLs): **accuracy 97.64%, precision 97.35%,
+recall 97.41%, F1 97.38%, ROC-AUC 99.68%**. The previous 6-model ensemble,
+scored through the real runtime predictor on a 30,000-URL sample of the
+same test set, reached 50.0% accuracy (it predicted nearly everything as
+phishing, partly because of the inverted dataset4 label and lossy feature
+projection). Full metrics: `backend/ml/url_model/metrics.json`.
+
+Retrain with:
+
+```bash
+cd backend && python -m ml.url_model.train_runtime
+```
+
 ## Running locally
 
 To run the project locally, clone the repository and follow the setup instructions and dependency files included in the source code. The required commands and environment variables depend on the current frontend/backend structure.
