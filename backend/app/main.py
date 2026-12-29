@@ -66,9 +66,18 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     async def startup() -> None:
         logger.info("Starting PhishGuard AI", version=settings.app_version)
-        await create_tables()
-        load_url_model()
-        load_email_model()
+        try:
+            await create_tables()
+        except Exception as exc:
+            logger.warning("Database unavailable at startup, continuing without it", error=str(exc))
+        try:
+            load_url_model()
+        except Exception as exc:
+            logger.warning("URL model failed to load, using fallback", error=str(exc))
+        try:
+            load_email_model()
+        except Exception as exc:
+            logger.warning("Email model failed to load, using fallback", error=str(exc))
         logger.info("Startup complete")
 
     @app.on_event("shutdown")
